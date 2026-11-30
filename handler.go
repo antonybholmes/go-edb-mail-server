@@ -29,13 +29,13 @@ type (
 	}
 
 	EmailBody struct {
-		TimeSensitive *TimeSensitive `json:"timeSensitive,omitempty"`
-		Payload       *jobs.Payload  `json:"payload,omitempty"`
-		Job           *jobs.Job      `json:"job,omitempty"`
-		Name          string         `json:"name,omitempty"`
-		From          string         `json:"from,omitempty"`
-		Link          string         `json:"link,omitempty"`
-		DoNotReply    string         `json:"doNotReply,omitempty"`
+		TimeSensitive *TimeSensitive    `json:"timeSensitive,omitempty"`
+		Payload       *jobs.Payload     `json:"payload,omitempty"`
+		Job           *jobs.Job         `json:"job,omitempty"`
+		Name          string            `json:"name,omitempty"`
+		From          string            `json:"from,omitempty"`
+		Link          jobs.DownloadLink `json:"link,omitempty"`
+		DoNotReply    string            `json:"doNotReply,omitempty"`
 		// To indiate a time when event happened
 		CreatedAt string `json:"createdAt,omitempty"`
 		// The name of the system sending the email.
@@ -122,7 +122,7 @@ func (h *EmailHandler) SendPasswordResetEmail(mail *jobs.MailQueueItem) error {
 
 	var file string
 
-	if mail.LinkUrl != "" {
+	if mail.Link.URL != "" {
 		file = "templates/html/emails/password/reset/web.gohtml"
 	} else {
 		file = "templates/html/emails/password/reset/api.gohtml"
@@ -130,7 +130,7 @@ func (h *EmailHandler) SendPasswordResetEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Password Reset",
 		mail,
-		mail.LinkUrl,
+		mail.Link.URL,
 		file)
 }
 
@@ -138,7 +138,7 @@ func (h *EmailHandler) SendPasswordUpdatedEmail(mail *jobs.MailQueueItem) error 
 
 	var file string
 
-	if mail.LinkUrl != "" {
+	if mail.Link.URL != "" {
 		file = "templates/html/emails/password/switch-to-passwordless.gohtml"
 	} else {
 		file = "templates/html/emails/password/updated.gohtml"
@@ -146,7 +146,7 @@ func (h *EmailHandler) SendPasswordUpdatedEmail(mail *jobs.MailQueueItem) error 
 
 	return h.SendEmailWithToken("Password Updated",
 		mail,
-		mail.LinkUrl,
+		mail.Link.URL,
 		file)
 }
 
@@ -154,7 +154,7 @@ func (h *EmailHandler) SendEmailResetEmail(mail *jobs.MailQueueItem) error {
 
 	var file string
 
-	if mail.LinkUrl != "" {
+	if mail.Link.URL != "" {
 		file = "templates/html/emails/email/reset/web.gohtml"
 	} else {
 		file = "templates/html/emails/email/reset/api.gohtml"
@@ -162,7 +162,7 @@ func (h *EmailHandler) SendEmailResetEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Email Reset",
 		mail,
-		mail.LinkUrl,
+		mail.Link.URL,
 		file)
 }
 
@@ -172,7 +172,7 @@ func (h *EmailHandler) SendEmailUpdatedEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Email Updated",
 		mail,
-		mail.LinkUrl,
+		mail.Link.URL,
 		file)
 }
 
@@ -182,7 +182,7 @@ func (h *EmailHandler) SendAccountCreatedEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Account Created",
 		mail,
-		mail.LinkUrl,
+		mail.Link.URL,
 		file)
 }
 
@@ -192,7 +192,7 @@ func (h *EmailHandler) SendAccountUpdatedEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Account Updated",
 		mail,
-		mail.LinkUrl,
+		mail.Link.URL,
 		file)
 }
 
@@ -219,6 +219,9 @@ func (h *EmailHandler) SendJobEmail(mail *jobs.MailQueueItem) error {
 	case jobs.JobStatusSubmitted:
 		title = "Job Submission"
 		file = "templates/html/emails/jobs/submitted.gohtml"
+	case jobs.JobStatusRunning:
+		title = "Job Running"
+		file = "templates/html/emails/jobs/running.gohtml"
 	case jobs.JobStatusCompleted:
 		title = "Job Completed"
 		file = "templates/html/emails/jobs/completed.gohtml"
@@ -295,7 +298,7 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 	emailBody := EmailBody{
 		Name:       firstName,
 		Payload:    m.Payload,
-		Link:       link,
+		Link:       jobs.DownloadLink{URL: link},
 		From:       m.From,
 		DoNotReply: h.Config.App.Email.DoNotReply,
 	}
@@ -366,7 +369,7 @@ func (h *EmailHandler) sendJobEmail(subject string,
 	}
 
 	// Format the job creation date for display in the email
-	formattedDate := m.Job.CreatedAt.Format("Jan 2, 2006 3:04 PM")
+	formattedDate := m.Job.UpdatedAt.Format("Jan 2, 2006 3:04:05 PM")
 
 	emailBody := EmailBody{
 		Name:       firstName,

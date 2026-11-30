@@ -2,17 +2,25 @@
 
 <p>Hi {{.Name}},</p>
 <p>
-  Your <strong style="text-transform: capitalize">{{.Job.Type}}</strong> job has
-  completed. You can now review the results of your job.
+  Your <strong style="text-transform: capitalize">{{.Job.Type}}</strong> job
+  finished on {{.CreatedAt}}. You can view the results in the Experiments Jobs
+  Dashboard.
 </p>
 
-{{ if .Link }}
+<!-- prettier-ignore -->
+{{ with .Link.URL }}
 
 <p>
   You can download the results of your job using this link:
-  <a href="{{.Link}}"
-    ><strong>{{.Link}}</strong></a
-  >
+  <a href="{{.Link.URL}}">
+    <strong>
+      {{ if .Link.File }}
+      {{ .Link.File }}
+      {{ else }}
+      {{ .Link.URL }}
+      {{ end }}
+    </strong>
+  </a>
 </p>
 
 {{ end }}
