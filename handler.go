@@ -375,6 +375,7 @@ func (h *EmailHandler) sendJobEmail(subject string,
 		Name:       firstName,
 		Job:        m.Job,
 		From:       m.From,
+		Link:       m.Link,
 		CreatedAt:  formattedDate,
 		DoNotReply: h.Config.App.Email.DoNotReply,
 	}

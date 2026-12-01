@@ -7,19 +7,18 @@
   Dashboard.
 </p>
 
-<!-- prettier-ignore -->
-{{ with .Link.URL }}
+{{ if .Link.URL }}
 
 <p>
   You can download the results of your job using this link:
   <a href="{{.Link.URL}}">
     <strong>
-      {{ if .Link.File }}
-      {{ .Link.File }}
+      {{ if .Link.Filename }}
+      {{ .Link.Filename }}
       {{ else }}
       {{ .Link.URL }}
-      {{ end }}
-    </strong>
+      {{ end }} </strong
+    >. This link will expire after {{ .Link.ExpiresAt }}.
   </a>
 </p>
 
