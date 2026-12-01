@@ -4,8 +4,11 @@
 <p>
   Job reference: <strong>{{.Job.ID}}</strong>
 </p>
+
+{{ if .Job.FormattedCreatedAt }}
 <p>
-  Created at: <strong>{{.Job.CreatedAt}}</strong>
+  Created : <strong>{{.Job.FormattedCreatedAt}}</strong>.
 </p>
+{{ end }}
 
 {{ end }}

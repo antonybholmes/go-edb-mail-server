@@ -17,10 +17,15 @@
       {{ .Link.Filename }}
       {{ else }}
       {{ .Link.URL }}
-      {{ end }} </strong
-    >. This link will expire after {{ .Link.ExpiresAt }}.
+      {{ end }}
+    </strong>
   </a>
+  .
 </p>
+
+{{ if .Link.FormattedExpiresAtTime }}
+<p>This link will expire at {{ .Link.FormattedExpiresAtTime }}.</p>
+{{ end }}
 
 {{ end }}
 
