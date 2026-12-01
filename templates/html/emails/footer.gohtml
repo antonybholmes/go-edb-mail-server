@@ -1,9 +1,7 @@
 {{define "footer"}}
 
 {{if .TimeSensitive}}
-<p>
-  This {{ .TimeSensitive.ContentType }} is valid for {{ .TimeSensitive.Time }}.
-</p>
+<p>This {{ .TimeSensitive.ContentType }} is valid for {{ .TimeSensitive.Time }}.</p>
 
 {{ end }}
 

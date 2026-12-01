@@ -2,15 +2,15 @@
 
 <p>Hi {{.Name}},</p>
 <p>
-  Your <strong style="text-transform: capitalize">{{.Job.Type}}</strong> job
-  finished on {{.CreatedAt}}. You can view the results in the Experiments Jobs
-  Dashboard.
+  Your
+  <strong style="text-transform: capitalize">{{.Job.Type}}</strong>
+  job finished on {{.CreatedAt}}. You can view the results in the Experiments Jobs Dashboard.
 </p>
 
 {{ if .Link.URL }}
 
 <p>
-  You can download the results of your job using this link:
+  You can also download the results of your job using this link:
   <a href="{{.Link.URL}}">
     <strong>
       {{ if .Link.Filename }}
@@ -18,9 +18,8 @@
       {{ else }}
       {{ .Link.URL }}
       {{ end }}
-    </strong>
-  </a>
-  .
+    </strong></a
+  >
 </p>
 
 {{ if .Link.FormattedExpiresAtTime }}
