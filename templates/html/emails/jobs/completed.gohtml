@@ -10,7 +10,8 @@
 {{ if .Link.URL }}
 
 <p>
-  You can also download the results of your job using this link:
+  You can also download the results of your job using this temporary link which will expire at
+  {{ .Link.FormattedExpiresAt }}:
   <a href="{{.Link.URL}}">
     <strong>
       {{ if .Link.Filename }}
@@ -21,10 +22,6 @@
     </strong></a
   >
 </p>
-
-{{ if .Link.FormattedExpiresAtTime }}
-<p>This link will expire at {{ .Link.FormattedExpiresAtTime }}.</p>
-{{ end }}
 
 {{ end }}
 
