@@ -88,7 +88,7 @@ func (h *EmailHandler) SendPasswordlessSigninEmail(mail *jobs.MailQueueItem) err
 
 	return h.SendEmailWithToken("Passwordless Sign In",
 		mail,
-		config.UrlSignIn,
+		h.Config.Auth.URLS.SignIn,
 		file)
 }
 
@@ -104,7 +104,7 @@ func (h *EmailHandler) SendVerifyEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Email Address Verification",
 		mail,
-		config.UrlVerifyEmail,
+		h.Config.Auth.URLS.VerifyEmail,
 		file)
 }
 

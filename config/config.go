@@ -9,6 +9,7 @@ import (
 	"github.com/antonybholmes/go-sys/log"
 
 	"github.com/antonybholmes/go-sys"
+	"github.com/antonybholmes/go-sys/env"
 	"go.yaml.in/yaml/v4"
 )
 
@@ -31,6 +32,10 @@ type AppConfig struct {
 		Keys struct {
 			JwtES256PublicKey crypto.PublicKey `yaml:"-"`
 		} `yaml:"-"`
+		URLS struct {
+			SignIn      string `yaml:"signIn"`
+			VerifyEmail string `yaml:"verifyEmail"`
+		} `yaml:"urls"`
 	} `yaml:"-"`
 	AWS struct {
 		SQS struct {
@@ -57,8 +62,8 @@ var (
 	//RedisAddr     string
 	//RedisPassword string
 
-	UrlSignIn      string
-	UrlVerifyEmail string
+	//UrlSignIn      string
+	//UrlVerifyEmail string
 	//SqsQueueURL    *string
 )
 
@@ -86,19 +91,19 @@ func load() *AppConfig {
 	//Version = os.Getenv("VERSION")
 	//Updated = os.Getenv("UPDATED")
 	//Copyright = os.Getenv("COPYRIGHT")
-	UrlVerifyEmail = os.Getenv("URL_VERIFY_EMAIL")
+	cfg.Auth.URLS.VerifyEmail = env.EnvOrMust("URL_VERIFY_EMAIL", cfg.Auth.URLS.VerifyEmail)
 
 	//RedisAddr = os.Getenv("REDIS_ADDR")
 	//RedisPassword = os.Getenv("REDIS_PASSWORD")
 
 	//SqsQueueURL = aws.String(os.Getenv("AWS_SQS_QUEUE_URL"))
 
-	UrlSignIn = os.Getenv("URL_SIGN_IN")
+	cfg.Auth.URLS.SignIn = env.EnvOrMust("URL_SIGN_IN", cfg.Auth.URLS.SignIn)
 
-	cfg.Redis.Addr = os.Getenv("REDIS_ADDR")
-	cfg.Redis.Password = os.Getenv("REDIS_PASSWORD")
+	cfg.Redis.Addr = env.EnvOrMust("REDIS_ADDR", cfg.Redis.Addr)
+	cfg.Redis.Password = env.EnvOrMust("REDIS_PASSWORD", cfg.Redis.Password)
 
-	cfg.AWS.SQS.QueueURL = os.Getenv("AWS_SQS_QUEUE_URL")
+	cfg.AWS.SQS.QueueURL = env.EnvOrMust("AWS_SQS_QUEUE_URL", cfg.AWS.SQS.QueueURL)
 	cfg.App.Version = sys.Must(sys.LoadVersionInfo("version.json"))
 
 	// load some keys
