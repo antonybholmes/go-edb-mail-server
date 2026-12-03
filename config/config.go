@@ -51,7 +51,7 @@ const (
 	Copyright  = "Copyright (C) 2026 Antony Holmes"
 	AppId      = "edb-mailserver"
 	AppName    = "Experiments Mail Server"
-	ConfigFile = "config/app.yaml"
+	ConfigFile = "config.yaml"
 )
 
 var (
