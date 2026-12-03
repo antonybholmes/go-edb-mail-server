@@ -6,8 +6,8 @@ import (
 	"github.com/antonybholmes/go-jobs"
 	email "github.com/antonybholmes/go-mail"
 	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-users/middleware"
 	"github.com/antonybholmes/go-web"
-	"github.com/antonybholmes/go-web/middleware"
 	"github.com/gin-gonic/gin"
 )
 

@@ -9,11 +9,12 @@ import (
 	"github.com/antonybholmes/go-edb-mail-server/config"
 	email "github.com/antonybholmes/go-mail"
 	awsmail "github.com/antonybholmes/go-mail/aws"
-	awssys "github.com/antonybholmes/go-sys/aws"
 	"github.com/antonybholmes/go-sys/log"
+	"github.com/antonybholmes/go-users/middleware"
+	"github.com/antonybholmes/go-users/token"
 	"github.com/antonybholmes/go-web"
-	"github.com/antonybholmes/go-web/auth/token"
-	"github.com/antonybholmes/go-web/middleware"
+	awsweb "github.com/antonybholmes/go-web/aws"
+	webmiddleware "github.com/antonybholmes/go-web/middleware"
 	awsconfig "github.com/aws/aws-sdk-go-v2/config"
 	"github.com/aws/aws-sdk-go-v2/service/sqs"
 	"github.com/gin-gonic/gin"
@@ -63,7 +64,7 @@ func main() {
 		log.Fatal().Err(err).Msg("Failed to create email handler")
 	}
 
-	sqsConsumer, err := awssys.NewSQSConsumer(sqsClient,
+	sqsConsumer, err := awsweb.NewSQSConsumer(sqsClient,
 		appconfig.AWS.SQS.QueueURL,
 		appconfig.AWS.SQS.Threads,
 		appconfig.AWS.SQS.WaitTimeSecs,
@@ -110,7 +111,7 @@ func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
 	//router.Use(sessions.Sessions(cfg.Session.Name, store)) // Load sessions for routes that need them
 	router.Use(gin.Recovery())
 
-	claimsParser := middleware.NewUserJWTParser(middleware.NewJwtClaimsES256Parser(appconfig.Auth.Keys.JwtES256PublicKey))
+	claimsParser := middleware.NewUserJWTParser(webmiddleware.NewJwtClaimsES256Parser(appconfig.Auth.Keys.JwtES256PublicKey))
 
 	jwtIsAccessTokenMiddleware := middleware.JWTIsSpecificTokenTypeMiddleware(token.TokenTypeAccess, claimsParser)
 
