@@ -1,1 +1,1 @@
-# edb-mail-server
+# edb-mail-service

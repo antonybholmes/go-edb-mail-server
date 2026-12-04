@@ -1,4 +1,4 @@
-module github.com/antonybholmes/go-edb-mail-server
+module github.com/antonybholmes/go-edb-mail-service
 
 go 1.27.4
 

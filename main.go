@@ -6,7 +6,7 @@ import (
 	"runtime"
 	"sync"
 
-	"github.com/antonybholmes/go-edb-mail-server/config"
+	"github.com/antonybholmes/go-edb-mail-service/config"
 	email "github.com/antonybholmes/go-mail"
 	awsmail "github.com/antonybholmes/go-mail/aws"
 	"github.com/antonybholmes/go-sys/log"

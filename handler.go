@@ -10,7 +10,7 @@ import (
 	"net/url"
 	"strings"
 
-	"github.com/antonybholmes/go-edb-mail-server/config"
+	"github.com/antonybholmes/go-edb-mail-service/config"
 	"github.com/antonybholmes/go-jobs"
 	email "github.com/antonybholmes/go-mail"
 	awsmail "github.com/antonybholmes/go-mail/aws"
