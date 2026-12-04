@@ -9,6 +9,7 @@ import (
 	"github.com/antonybholmes/go-edb-mail-service/config"
 	email "github.com/antonybholmes/go-mail"
 	awsmail "github.com/antonybholmes/go-mail/aws"
+	"github.com/antonybholmes/go-sys/env"
 	"github.com/antonybholmes/go-sys/log"
 	"github.com/antonybholmes/go-users/middleware"
 	"github.com/antonybholmes/go-users/token"
@@ -45,9 +46,11 @@ import (
 // }
 
 func main() {
-	appconfig := config.Instance()
+	env.Load()
 
 	log.SetAppName(config.AppId)
+
+	appconfig := config.Instance()
 
 	ctx := context.Background()
 
@@ -100,6 +103,14 @@ func main() {
 func runGin(appconfig *config.AppConfig, emailQueue email.MailQueue) {
 	// once threads are working make a simple server to accept email requests
 	// through an HTTP endpoint.
+
+	if env.IsProduction() {
+		log.Debug().Msg("running in production mode")
+		gin.SetMode(gin.ReleaseMode)
+	} else {
+		log.Debug().Msg("running in development mode")
+		gin.SetMode(gin.DebugMode)
+	}
 
 	router := gin.New()
 	router.SetTrustedProxies(appconfig.App.TrustedProxies)
