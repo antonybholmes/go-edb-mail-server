@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"runtime"
 	"sync"
+	"time"
 
 	"github.com/antonybholmes/go-edb-mail-service/config"
 	email "github.com/antonybholmes/go-mail"
@@ -45,8 +46,19 @@ import (
 // 	log.Logger = logger
 // }
 
+func setLocalTimeZone() {
+	loc, err := time.LoadLocation("America/New_York")
+	if err != nil {
+		panic(err)
+	}
+	time.Local = loc
+}
+
 func main() {
 	env.Load()
+
+	// Set the local time zone to America/New_York
+	setLocalTimeZone()
 
 	log.SetAppName(config.AppId)
 
