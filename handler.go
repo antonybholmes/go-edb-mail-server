@@ -14,6 +14,7 @@ import (
 	"github.com/antonybholmes/go-jobs"
 	email "github.com/antonybholmes/go-mail"
 	awsmail "github.com/antonybholmes/go-mail/aws"
+	"github.com/antonybholmes/go-web"
 	"github.com/aws/aws-sdk-go-v2/aws"
 
 	"github.com/antonybholmes/go-sys/log"
@@ -29,13 +30,13 @@ type (
 	}
 
 	EmailBody struct {
-		TimeSensitive *TimeSensitive    `json:"timeSensitive,omitempty"`
-		Payload       *jobs.Payload     `json:"payload,omitempty"`
-		Job           *jobs.Job         `json:"job,omitempty"`
-		Name          string            `json:"name,omitempty"`
-		From          string            `json:"from,omitempty"`
-		Link          jobs.DownloadLink `json:"link,omitempty"`
-		DoNotReply    string            `json:"doNotReply,omitempty"`
+		TimeSensitive *TimeSensitive           `json:"timeSensitive,omitempty"`
+		Payload       *jobs.Payload            `json:"payload,omitempty"`
+		Job           *jobs.Job                `json:"job,omitempty"`
+		Name          string                   `json:"name,omitempty"`
+		From          string                   `json:"from,omitempty"`
+		Links         map[string]web.SignedURL `json:"link,omitempty"`
+		DoNotReply    string                   `json:"doNotReply,omitempty"`
 		// To indiate a time when event happened
 		CreatedAt string `json:"createdAt,omitempty"`
 		// The name of the system sending the email.
@@ -88,7 +89,8 @@ func (h *EmailHandler) SendPasswordlessSigninEmail(mail *jobs.MailQueueItem) err
 
 	return h.SendEmailWithToken("Passwordless Sign In",
 		mail,
-		h.Config.Auth.URLS.SignIn,
+
+		map[string]web.SignedURL{"default": {URL: h.Config.Auth.URLS.SignIn}},
 		file)
 }
 
@@ -104,7 +106,8 @@ func (h *EmailHandler) SendVerifyEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Email Address Verification",
 		mail,
-		h.Config.Auth.URLS.VerifyEmail,
+
+		map[string]web.SignedURL{"default": {URL: h.Config.Auth.URLS.VerifyEmail}},
 		file)
 }
 
@@ -114,7 +117,7 @@ func (h *EmailHandler) SendVerifiedEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Email Address Verified",
 		mail,
-		"",
+		mail.Links,
 		file)
 }
 
@@ -122,7 +125,7 @@ func (h *EmailHandler) SendPasswordResetEmail(mail *jobs.MailQueueItem) error {
 
 	var file string
 
-	if mail.Link.URL != "" {
+	if mail.Links["default"].URL != "" {
 		file = "templates/html/emails/password/reset/web.gohtml"
 	} else {
 		file = "templates/html/emails/password/reset/api.gohtml"
@@ -130,7 +133,7 @@ func (h *EmailHandler) SendPasswordResetEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Password Reset",
 		mail,
-		mail.Link.URL,
+		mail.Links,
 		file)
 }
 
@@ -138,7 +141,7 @@ func (h *EmailHandler) SendPasswordUpdatedEmail(mail *jobs.MailQueueItem) error 
 
 	var file string
 
-	if mail.Link.URL != "" {
+	if mail.Links["default"].URL != "" {
 		file = "templates/html/emails/password/switch-to-passwordless.gohtml"
 	} else {
 		file = "templates/html/emails/password/updated.gohtml"
@@ -146,7 +149,7 @@ func (h *EmailHandler) SendPasswordUpdatedEmail(mail *jobs.MailQueueItem) error 
 
 	return h.SendEmailWithToken("Password Updated",
 		mail,
-		mail.Link.URL,
+		mail.Links,
 		file)
 }
 
@@ -154,7 +157,7 @@ func (h *EmailHandler) SendEmailResetEmail(mail *jobs.MailQueueItem) error {
 
 	var file string
 
-	if mail.Link.URL != "" {
+	if mail.Links["reset"].URL != "" {
 		file = "templates/html/emails/email/reset/web.gohtml"
 	} else {
 		file = "templates/html/emails/email/reset/api.gohtml"
@@ -162,7 +165,7 @@ func (h *EmailHandler) SendEmailResetEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Email Reset",
 		mail,
-		mail.Link.URL,
+		mail.Links,
 		file)
 }
 
@@ -172,7 +175,7 @@ func (h *EmailHandler) SendEmailUpdatedEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Email Updated",
 		mail,
-		mail.Link.URL,
+		mail.Links,
 		file)
 }
 
@@ -182,7 +185,7 @@ func (h *EmailHandler) SendAccountCreatedEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Account Created",
 		mail,
-		mail.Link.URL,
+		mail.Links,
 		file)
 }
 
@@ -192,7 +195,7 @@ func (h *EmailHandler) SendAccountUpdatedEmail(mail *jobs.MailQueueItem) error {
 
 	return h.SendEmailWithToken("Account Updated",
 		mail,
-		mail.Link.URL,
+		mail.Links,
 		file)
 }
 
@@ -202,7 +205,7 @@ func (h *EmailHandler) SendOTPEmail(mail *jobs.MailQueueItem) error {
 
 	err := h.SendEmailWithToken(fmt.Sprintf("%s One-Time Passcode", config.AppName),
 		mail,
-		"",
+		mail.Links,
 		file)
 
 	return err
@@ -240,7 +243,7 @@ func (h *EmailHandler) SendJobEmail(mail *jobs.MailQueueItem) error {
 
 func (h *EmailHandler) SendEmailWithToken(subject string,
 	m *jobs.MailQueueItem,
-	linkUrl string,
+	links map[string]web.SignedURL,
 	contentTemplateFile string) error {
 
 	address, err := mail.ParseAddress(m.To)
@@ -270,8 +273,8 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 		link = m.Payload.Data
 	}
 
-	if linkUrl != "" {
-		parsedUrl, err := url.Parse(linkUrl)
+	if links["default"].URL != "" {
+		parsedUrl, err := url.Parse(links["default"].URL)
 
 		if err != nil {
 			return err
@@ -298,7 +301,7 @@ func (h *EmailHandler) SendEmailWithToken(subject string,
 	emailBody := EmailBody{
 		Name:       firstName,
 		Payload:    m.Payload,
-		Link:       jobs.DownloadLink{URL: link},
+		Links:      map[string]web.SignedURL{"default": {URL: link}},
 		From:       m.From,
 		DoNotReply: h.Config.App.Email.DoNotReply,
 	}
@@ -375,7 +378,7 @@ func (h *EmailHandler) sendJobEmail(subject string,
 		Name:       firstName,
 		Job:        m.Job,
 		From:       m.From,
-		Link:       m.Link,
+		Links:      m.Links,
 		CreatedAt:  formattedDate,
 		DoNotReply: h.Config.App.Email.DoNotReply,
 	}

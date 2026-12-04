@@ -50,7 +50,7 @@ func main() {
 
 	log.SetAppName(config.AppId)
 
-	appconfig := config.Instance()
+	appconfig := config.Load()
 
 	ctx := context.Background()
 

@@ -7,17 +7,17 @@
   job finished on {{.CreatedAt}}. You can view the results in the Experiments Jobs Dashboard.
 </p>
 
-{{ if .Link.URL }}
+{{ if .Links.zip.URL }}
 
 <p>
   You can also download the results of your job using this temporary link which will expire at
-  {{ .Link.FormattedExpiresAt }}:
-  <a href="{{.Link.URL}}">
+  {{ .Links.zip.FormattedExpiresAt }}:
+  <a href="{{.Links.zip.URL}}">
     <strong>
-      {{ if .Link.Filename }}
-      {{ .Link.Filename }}
+      {{ if .Links.zip.Filename }}
+      {{ .Links.zip.Filename }}
       {{ else }}
-      {{ .Link.URL }}
+      {{ .Links.zip.URL }}
       {{ end }}
     </strong></a
   >

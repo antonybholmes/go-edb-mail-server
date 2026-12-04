@@ -85,7 +85,8 @@ func loadYaml() AppConfig {
 	return cfg
 }
 
-func load() *AppConfig {
+// Load reads the configuration from the YAML file and environment variables.
+func Load() *AppConfig {
 
 	cfg := loadYaml()
 	//env.Load("version.env")
@@ -121,10 +122,10 @@ func load() *AppConfig {
 	return &cfg
 }
 
-func Instance() *AppConfig {
-	once.Do(func() {
-		cfg = load()
-	})
+// func Instance() *AppConfig {
+// 	once.Do(func() {
+// 		cfg = Load()
+// 	})
 
-	return cfg
-}
+// 	return cfg
+// }
