@@ -39,10 +39,12 @@ type AppConfig struct {
 	} `yaml:"-"`
 	AWS struct {
 		SQS struct {
-			QueueURL        string `yaml:"-"`
-			Threads         int    `yaml:"threads"`
-			WaitTimeSecs    int    `yaml:"waitTimeSecs"`
-			MaxReceiveCount int    `yaml:"maxReceiveCount"`
+			QueueURLs struct {
+				Mail string `yaml:"mail"`
+			} `yaml:"-"`
+			Threads         int `yaml:"threads"`
+			WaitTimeSecs    int `yaml:"waitTimeSecs"`
+			MaxReceiveCount int `yaml:"maxReceiveCount"`
 		} `yaml:"sqs"`
 	} `yaml:"aws"`
 }
@@ -103,7 +105,7 @@ func load() *AppConfig {
 	cfg.Redis.Addr = env.EnvOrMust("REDIS_ADDR", cfg.Redis.Addr)
 	cfg.Redis.Password = env.EnvOrMust("REDIS_PASSWORD", cfg.Redis.Password)
 
-	cfg.AWS.SQS.QueueURL = env.EnvOrMust("AWS_SQS_QUEUE_URL", cfg.AWS.SQS.QueueURL)
+	cfg.AWS.SQS.QueueURLs.Mail = env.EnvOrMust("AWS_SQS_QUEUE_MAIL_URL", cfg.AWS.SQS.QueueURLs.Mail)
 	cfg.App.Version = sys.Must(sys.LoadVersionInfo("version.json"))
 
 	// load some keys

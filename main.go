@@ -65,16 +65,16 @@ func main() {
 	}
 
 	sqsConsumer, err := awsweb.NewSQSConsumer(sqsClient,
-		appconfig.AWS.SQS.QueueURL,
+		appconfig.AWS.SQS.QueueURLs.Mail,
 		appconfig.AWS.SQS.Threads,
 		appconfig.AWS.SQS.WaitTimeSecs,
 		appconfig.AWS.SQS.MaxReceiveCount,
 	)
 
-	// Create the email queue sending emails in addition to handling job submissions
+	// Create the email queue sending emails
 	emailQueue := awsmail.NewSQSEmailQueue(sqsClient,
 		appconfig.App.Email.From,
-		appconfig.AWS.SQS.QueueURL)
+		appconfig.AWS.SQS.QueueURLs.Mail)
 
 	if err != nil {
 		log.Fatal().Err(err).Msg("Failed to create email consumer")
